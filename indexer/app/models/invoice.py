@@ -17,7 +17,7 @@ class Invoice(Base):
     __tablename__ = "invoices"
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    invoice_id = Column(String(66), unique=True, nullable=False, index=True)
+    invoice_id = Column(String(78), unique=True, nullable=False, index=True)  # decimal uint256, max 78 digits
     payer = Column(String(42), nullable=False, index=True)
     payee = Column(String(42), nullable=False, index=True)
     token = Column(String(42), nullable=False)

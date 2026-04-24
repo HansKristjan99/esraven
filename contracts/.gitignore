@@ -1,7 +1,5 @@
-node_modules
-.env
-.env.local
+lib/
 out/
 cache/
 broadcast/
-.DS_Store
+.env
