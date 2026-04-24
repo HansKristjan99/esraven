@@ -21,6 +21,7 @@ abstract contract EscrowTestBase is Test {
         usdc = new MockERC20("USD Coin", "USDC", 6);
         escrow = new InvoiceEscrow(admin);
         escrow.grantRole(escrow.ARBITER_ROLE(), arbiter);
+        escrow.setAllowedToken(address(usdc), true);
         vm.stopPrank();
 
         usdc.mint(payer, 10_000e6);
@@ -29,14 +30,23 @@ abstract contract EscrowTestBase is Test {
         usdc.approve(address(escrow), type(uint256).max);
     }
 
+    // Creates invoice with no arbiter (arbiter = address(0), fee irrelevant, payee gets all)
     function _createAndFundInvoice() internal returns (uint256 id) {
         vm.prank(payee);
-        id = escrow.createInvoice(payer, address(usdc), AMOUNT, 7 days, 200, bytes32(0));
+        id = escrow.createInvoice(payer, address(0), address(usdc), AMOUNT, 7 days, 0, bytes32(0));
         vm.prank(payer);
         escrow.fundInvoice(id);
     }
 
-    function _createAndDeliver(uint256 id) internal {
+    // Creates invoice with arbiter and fee
+    function _createAndFundInvoiceWithArbiter() internal returns (uint256 id) {
+        vm.prank(payee);
+        id = escrow.createInvoice(payer, arbiter, address(usdc), AMOUNT, 7 days, 200, bytes32(0));
+        vm.prank(payer);
+        escrow.fundInvoice(id);
+    }
+
+    function _deliverInvoice(uint256 id) internal {
         vm.prank(payee);
         escrow.claimDelivery(id);
     }
